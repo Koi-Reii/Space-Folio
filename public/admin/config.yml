@@ -21,10 +21,9 @@ collections:
         format: json
         fields:
           - { name: handle, label: Name shown on the site, widget: string }
-          - { name: tagline, label: "Tagline (types itself out under your name)", widget: string, required: false }
+          - { name: tagline, label: "Tagline (small line under your name)", widget: string, required: false }
           - { name: avatar, label: Profile picture (square works best), widget: image, required: false }
           - { name: banner, label: Banner picture (wide), widget: image, required: false }
-          - { name: ditherBanner, label: "Turn the banner into pixel-dither art", widget: boolean, default: true }
           - { name: status, label: "Status (shows on the home page; leave empty to hide)", widget: string, required: false }
           - { name: bio, label: Bio, widget: text }
           - name: now
