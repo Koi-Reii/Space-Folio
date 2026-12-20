@@ -2,9 +2,11 @@
 title: Hello, world
 date: 2026-12-20
 description: First post. Testing that the blog works.
-tags: [meta]
+tags:
+  - meta
+draft: false
 ---
 
-This is the first post on the new site. I'll write about what I'm up to here: things I'm playing, making, photographing.
+testing testing. 1 2 3 ... can you hear me clearly.. roger that, over
 
-Edit or delete this one from the admin panel at `/admin`.
+idk this is a test ![](/src/uploads/lain.gif)
