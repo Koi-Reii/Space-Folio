@@ -2,14 +2,14 @@
 # Only someone who can write to the GitHub repo (you) can save anything.
 backend:
   name: github
-  repo: Koi-Reii/reii_atws        # your-username/your-repo-name
+  repo: Koi-Reii/Space-Folio        # your-username/your-repo-name
   branch: main
 
 local_backend: true                 # lets you edit through `npm run dev` too (Chrome/Edge)
 media_folder: src/uploads           # originals stay out of /public so GPS data is never published
 public_folder: /src/uploads
-site_url: https://koi-reii.github.io/reii_atws/
-display_url: https://koi-reii.github.io/reii_atws/
+site_url: https://koi-reii.github.io/Space-Folio/
+display_url: https://koi-reii.github.io/Space-Folio/
 
 collections:
   - name: settings
