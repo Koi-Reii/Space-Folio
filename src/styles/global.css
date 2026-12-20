@@ -10,7 +10,7 @@
   --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
-  --measure: 40rem;
+  --measure: 52rem;
   --wide: 68rem;
   color-scheme: dark;
 }
@@ -46,7 +46,7 @@ header, main, footer { position: relative; z-index: 1; }
 main { flex: 1; width: 100%; max-width: var(--measure); margin: 0 auto; padding: 4.5rem 1.5rem 5rem; }
 main.wide { max-width: var(--wide); }
 .page-title { font-size: clamp(2.2rem, 5vw, 3.2rem); margin-bottom: 0.4rem; }
-.page-sub { color: var(--muted); margin-bottom: 3rem; max-width: 34rem; }
+.page-sub { color: var(--muted); margin-bottom: 3rem; max-width: 40rem; }
 .rule { border: 0; border-top: 1px solid var(--line); margin: 3.5rem 0; }
 
 /* ---- home ---- */
@@ -54,7 +54,7 @@ main.wide { max-width: var(--wide); }
 .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: .85; }
 .status b { color: var(--ink); font-weight: 500; }
 .hero-name { font-size: clamp(3.4rem, 10vw, 6rem); font-style: italic; margin-bottom: 1.2rem; }
-.bio { font: 400 1.25rem/1.6 var(--serif); color: #cfcdc8; max-width: 32rem; }
+.bio { font: 400 1.25rem/1.6 var(--serif); color: #cfcdc8; max-width: 42rem; }
 .social { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.8rem; font: 500 0.82rem/1 var(--mono); }
 .social a { text-decoration: none; color: var(--muted); }
 .social a::after { content: " \2197"; color: var(--faint); }
