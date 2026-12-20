@@ -1,0 +1,14 @@
+{
+  "handle": "reii",
+  "status": "out for a drink",
+  "bio": "hello. this is my little corner of the internet. i'll fill this in properly later.",
+  "now": [
+    { "label": "playing", "value": "Hollow Knight" },
+    { "label": "watching", "value": "" },
+    { "label": "listening", "value": "" }
+  ],
+  "links": [
+    { "label": "Discord", "url": "https://discord.com/users/YOUR_ID" },
+    { "label": "YouTube", "url": "https://youtube.com/@YOUR_CHANNEL" }
+  ]
+}

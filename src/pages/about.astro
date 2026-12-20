@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import site from "../data/site.json";
+const now = site.now.filter((n) => n.value);
+---
+<Base title="about" description={site.bio}>
+  <h1 class="page-title">about</h1>
+  <p class="page-sub">{site.bio}</p>
+  {now.length > 0 && (
+    <>
+      <p class="label" style="margin-bottom:1.2rem">right now</p>
+      <dl class="now">
+        {now.map((n) => <><dt>{n.label}</dt><dd>{n.value}</dd></>)}
+      </dl>
+    </>
+  )}
+</Base>

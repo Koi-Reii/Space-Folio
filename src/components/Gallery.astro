@@ -1,0 +1,163 @@
+---
+import type { Picture } from "../lib/pictures";
+import { fmtDate } from "../lib/url";
+interface Props { pictures: Picture[]; wheel?: boolean; emptyText?: string; }
+const { pictures, wheel = false, emptyText = "Nothing hung up yet." } = Astro.props;
+---
+{wheel && pictures.length > 0 && (
+  <section class="wheel-wrap" aria-label="Filter photos by colour">
+    <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Colour hue" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-valuetext="all colours">
+      <div class="ring"></div>
+      <div class="knob" id="knob"></div>
+      <div class="centre"><span class="swatch" id="swatch"></span></div>
+    </div>
+    <div class="wheel-side">
+      <p class="label">colour</p>
+      <p class="readout" id="readout" aria-live="polite">all colours</p>
+      <p class="hint" id="hint">Drag the wheel to a colour. Photos in that colour come into focus.</p>
+      <div class="wheel-actions">
+        <button type="button" data-mode="all" aria-pressed="true">all</button>
+        <button type="button" data-mode="mono" aria-pressed="false">no colour</button>
+      </div>
+    </div>
+  </section>
+)}
+
+{pictures.length === 0 ? <p class="empty">{emptyText}</p> : (
+  <div class="tiles" id="tiles">
+    {pictures.map((p) => (
+      <button type="button" class="tile" data-hues={p.hues.join(",")} data-mono={p.mono ? "1" : "0"}
+        data-full={p.full} data-title={p.title} data-date={fmtDate(p.date)} data-note={p.note ?? ""} data-alt={p.alt}>
+        <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading="lazy" style={`aspect-ratio:${p.width}/${p.height}`} />
+        <span class="cap">{p.title}</span>
+      </button>
+    ))}
+  </div>
+)}
+
+<dialog id="lightbox" aria-label="Image viewer">
+  <form method="dialog"><button class="x" aria-label="Close">close</button></form>
+  <img id="lb-img" alt="" />
+  <div class="lb-text"><h2 id="lb-title"></h2><p class="label" id="lb-date"></p><p id="lb-note"></p></div>
+</dialog>
+
+<style is:global>
+  .wheel-wrap { display: flex; gap: 2.5rem; align-items: center; margin: 0 0 3.5rem; padding-bottom: 3rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .wheel { position: relative; width: 190px; height: 190px; flex: none; touch-action: none; cursor: grab; border-radius: 50%; user-select: none; }
+  .wheel:active { cursor: grabbing; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, hsl(0 52% 52%), hsl(30 52% 52%), hsl(60 52% 52%), hsl(120 38% 46%), hsl(180 45% 46%), hsl(220 52% 56%), hsl(270 42% 56%), hsl(320 45% 54%), hsl(360 52% 52%));
+    -webkit-mask: radial-gradient(circle, transparent 54%, #000 55%);
+            mask: radial-gradient(circle, transparent 54%, #000 55%);
+    opacity: .85; transition: opacity .3s;
+  }
+  .wheel[data-mode="all"] .ring, .wheel[data-mode="mono"] .ring { opacity: .45; }
+  .knob { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--ink); transform: rotate(0deg) translateY(-77px); transition: opacity .3s; pointer-events: none; }
+  .wheel[data-mode="all"] .knob, .wheel[data-mode="mono"] .knob { opacity: .35; }
+  .centre { position: absolute; inset: 22%; border-radius: 50%; display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--line); }
+  .swatch { width: 46%; height: 46%; border-radius: 50%; background: var(--faint); transition: background .3s; }
+  .wheel-side { max-width: 21rem; }
+  .readout { font: italic 400 1.9rem/1.2 var(--serif); margin: .5rem 0 .3rem; }
+  .hint { color: var(--muted); font-size: .95rem; margin-bottom: 1.1rem; }
+  .wheel-actions { display: flex; gap: .6rem; }
+  .wheel-actions button { font: 500 .74rem/1 var(--mono); letter-spacing: .06em; padding: .6rem .9rem; background: none; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; transition: all .2s; }
+  .wheel-actions button:hover { color: var(--ink); border-color: var(--faint); }
+  .wheel-actions button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent-dim); }
+
+  .tiles { columns: 3 16rem; column-gap: 1rem; }
+  .tile { display: block; width: 100%; margin: 0 0 1rem; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; position: relative; break-inside: avoid; color: inherit; font: inherit; text-align: left; overflow: hidden; transition: filter .6s ease, opacity .6s ease; }
+  .tile img { width: 100%; height: auto; transition: transform .7s ease; }
+  .tile:hover img { transform: scale(1.02); }
+  .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.8rem .9rem .7rem; font: 400 .75rem/1.2 var(--mono); color: #ddd; background: linear-gradient(transparent, rgba(0,0,0,.65)); opacity: 0; transition: opacity .3s; }
+  .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; }
+  .tile.dim { filter: grayscale(1) brightness(.4); opacity: .55; }
+
+  #lightbox { border: 0; padding: 0; background: var(--bg); color: var(--ink); max-width: min(92vw, 1100px); max-height: 94vh; width: 100%; }
+  #lightbox::backdrop { background: rgba(5, 7, 9, .92); }
+  #lightbox form { position: absolute; top: .8rem; right: .8rem; margin: 0; }
+  .x { font: 500 .72rem var(--mono); background: rgba(10,12,15,.8); color: var(--ink); border: 1px solid var(--line); padding: .5rem .8rem; cursor: pointer; }
+  #lb-img { width: 100%; max-height: 74vh; object-fit: contain; background: #000; }
+  .lb-text { padding: 1.1rem 1.4rem 1.4rem; }
+  .lb-text h2 { font-size: 1.5rem; }
+  .lb-text .label { margin: .4rem 0 .6rem; }
+  .lb-text p:last-child { color: var(--muted); margin: 0; }
+  @media (max-width: 640px) { .wheel-wrap { gap: 1.5rem; } .tiles { columns: 2 9rem; column-gap: .6rem; } .tile { margin-bottom: .6rem; } }
+</style>
+
+<script>
+  const NAMES: [number, string][] = [[15, "red"], [45, "orange"], [70, "yellow"], [165, "green"], [200, "teal"], [255, "blue"], [290, "purple"], [345, "pink"], [361, "red"]];
+  const nameOf = (h: number) => NAMES.find(([max]) => h < max)![1];
+  const diff = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  const TOL = 32;
+
+  const tiles = [...document.querySelectorAll<HTMLElement>(".tile")];
+  const wheel = document.getElementById("wheel");
+  const lightbox = document.getElementById("lightbox") as HTMLDialogElement | null;
+
+  if (wheel && tiles.length) {
+    const knob = document.getElementById("knob")!;
+    const swatch = document.getElementById("swatch")!;
+    const readout = document.getElementById("readout")!;
+    const hint = document.getElementById("hint")!;
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>(".wheel-actions button")];
+    let hue = 215;
+
+    const apply = (mode: "all" | "mono" | "hue") => {
+      wheel.dataset.mode = mode;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      knob.style.transform = `rotate(${hue}deg) translateY(-77px)`;
+      let hits = 0;
+      for (const t of tiles) {
+        const hues = (t.dataset.hues || "").split(",").filter(Boolean).map(Number);
+        const mono = t.dataset.mono === "1";
+        const match = mode === "all" || (mode === "mono" ? mono : !mono && hues.some((h) => diff(h, hue) <= TOL));
+        t.classList.toggle("dim", !match);
+        if (match) hits++;
+      }
+      const noun = hits === 1 ? "photo" : "photos";
+      if (mode === "all") {
+        swatch.style.background = ""; readout.textContent = "all colours";
+        wheel.setAttribute("aria-valuetext", "all colours");
+        hint.textContent = "Drag the wheel to a colour. Photos in that colour come into focus.";
+      } else if (mode === "mono") {
+        swatch.style.background = "#8d8d92"; readout.textContent = "no colour";
+        wheel.setAttribute("aria-valuetext", "no colour");
+        hint.textContent = `${hits} ${noun} without a dominant colour.`;
+      } else {
+        swatch.style.background = `hsl(${hue} 55% 55%)`; readout.textContent = nameOf(hue);
+        wheel.setAttribute("aria-valuetext", nameOf(hue)); wheel.setAttribute("aria-valuenow", String(Math.round(hue)));
+        hint.textContent = hits ? `${hits} ${noun} in this colour.` : "Nothing in this colour yet.";
+      }
+    };
+
+    const fromPointer = (e: PointerEvent) => {
+      const r = wheel.getBoundingClientRect();
+      const a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI + 90;
+      hue = (a + 360) % 360; apply("hue");
+    };
+    let dragging = false;
+    wheel.addEventListener("pointerdown", (e) => { dragging = true; wheel.setPointerCapture(e.pointerId); fromPointer(e); });
+    wheel.addEventListener("pointermove", (e) => { if (dragging) fromPointer(e); });
+    const stop = () => { dragging = false; };
+    wheel.addEventListener("pointerup", stop); wheel.addEventListener("pointercancel", stop);
+    wheel.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 20 : 6;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") { hue = (hue + step) % 360; apply("hue"); e.preventDefault(); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") { hue = (hue - step + 360) % 360; apply("hue"); e.preventDefault(); }
+      if (e.key === "Escape") apply("all");
+    });
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.mode as "all" | "mono")));
+    apply("all");
+  }
+
+  if (lightbox) {
+    const q = (id: string) => document.getElementById(id)!;
+    tiles.forEach((t) => t.addEventListener("click", () => {
+      (q("lb-img") as HTMLImageElement).src = t.dataset.full!; (q("lb-img") as HTMLImageElement).alt = t.dataset.alt || "";
+      q("lb-title").textContent = t.dataset.title!; q("lb-date").textContent = t.dataset.date!; q("lb-note").textContent = t.dataset.note || "";
+      lightbox.showModal();
+    }));
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) lightbox.close(); });
+  }
+</script>

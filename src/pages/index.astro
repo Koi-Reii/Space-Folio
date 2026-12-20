@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import site from "../data/site.json";
+import { getCollection } from "astro:content";
+import { toPicture } from "../lib/pictures";
+import { u, fmtDate } from "../lib/url";
+
+const posts = (await getCollection("posts")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const photoEntries = (await getCollection("photos")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
+const photos = (await Promise.all(photoEntries.map(toPicture))).filter(Boolean);
+---
+<Base>
+  {site.status && <p class="status"><i></i><span><b>{site.status}</b></span></p>}
+  <h1 class="hero-name">{site.handle}</h1>
+  <p class="bio">{site.bio}</p>
+  <div class="social">
+    {site.links.filter((l) => l.url).map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label.toLowerCase()}</a>)}
+  </div>
+
+  <div class="section-head"><span class="label">writing</span><a href={u("/blog")}>all posts →</a></div>
+  {posts.length ? (
+    <ul class="entries">
+      {posts.map((p) => (
+        <li><a href={u(`/blog/${p.id}`)}>
+          <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+          <span><span class="t">{p.data.title}</span>{p.data.description && <span class="d">{p.data.description}</span>}</span>
+        </a></li>
+      ))}
+    </ul>
+  ) : <p class="empty">Nothing written yet.</p>}
+
+  {photos.length > 0 && (
+    <>
+      <div class="section-head"><span class="label">photos</span><a href={u("/photos")}>all photos →</a></div>
+      <div class="strip">
+        {photos.map((p) => <a href={u("/photos")} aria-label={p!.title}><img src={p!.src} alt={p!.alt} width="320" height="400" loading="lazy" /></a>)}
+      </div>
+    </>
+  )}
+</Base>

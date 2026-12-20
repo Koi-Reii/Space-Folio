@@ -1,0 +1,86 @@
+# Sveltia CMS. This is the editor you open at /admin.
+# Only someone who can write to the GitHub repo (you) can save anything.
+backend:
+  name: github
+  repo: Koi-Reii/reii_atws        # your-username/your-repo-name
+  branch: main
+
+local_backend: true                 # lets you edit through `npm run dev` too (Chrome/Edge)
+media_folder: src/uploads           # originals stay out of /public so GPS data is never published
+public_folder: /src/uploads
+site_url: /
+display_url: /
+
+collections:
+  - name: settings
+    label: "Profile and status"
+    files:
+      - name: site
+        label: "Status, bio and links"
+        file: src/data/site.json
+        format: json
+        fields:
+          - { name: handle, label: Name shown on the site, widget: string }
+          - { name: status, label: "Status (shows on the home page; leave empty to hide)", widget: string, required: false }
+          - { name: bio, label: Bio, widget: text }
+          - name: now
+            label: "Right now (shows on About)"
+            widget: list
+            fields:
+              - { name: label, label: Label (playing / watching / listening), widget: string }
+              - { name: value, label: What, widget: string, required: false }
+          - name: links
+            label: Social links
+            widget: list
+            fields:
+              - { name: label, label: Name, widget: string }
+              - { name: url, label: URL, widget: string }
+
+  - name: posts
+    label: "Blog posts"
+    folder: src/content/posts
+    extension: md
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} · {{date}}"
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { name: description, label: Short description, widget: string, required: false }
+      - { name: tags, label: Tags, widget: list, required: false }
+      - { name: draft, label: "Draft (hidden from the site)", widget: boolean, default: false }
+      - { name: body, label: Post, widget: markdown }
+
+  - name: photos
+    label: "Photos"
+    folder: src/content/photos
+    extension: yml
+    format: yaml
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { name: image, label: Photo, widget: image }
+      - { name: alt, label: "Alt text (describe the photo for screen readers)", widget: string, required: false }
+      - { name: note, label: Caption, widget: text, required: false }
+      - { name: hue, label: "Colour override (0-360, only if the automatic colour is wrong)", widget: number, required: false, min: 0, max: 360 }
+      - { name: draft, label: "Draft (hidden)", widget: boolean, default: false }
+
+  - name: art
+    label: "Art"
+    folder: src/content/art
+    extension: yml
+    format: yaml
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}}"
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { name: image, label: Artwork, widget: image }
+      - { name: alt, label: Alt text, widget: string, required: false }
+      - { name: note, label: Caption, widget: text, required: false }
+      - { name: draft, label: "Draft (hidden)", widget: boolean, default: false }

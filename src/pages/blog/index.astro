@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { u, fmtDate } from "../../lib/url";
+const posts = (await getCollection("posts")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="blog" description="Things I've been up to.">
+  <h1 class="page-title">blog</h1>
+  <p class="page-sub">Updates on what I've been playing, making and thinking about.</p>
+  {posts.length ? (
+    <ul class="entries">
+      {posts.map((p) => (
+        <li><a href={u(`/blog/${p.id}`)}>
+          <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+          <span><span class="t">{p.data.title}</span>{p.data.description && <span class="d">{p.data.description}</span>}</span>
+        </a></li>
+      ))}
+    </ul>
+  ) : <p class="empty">Quiet in here for now.</p>}
+</Base>

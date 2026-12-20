@@ -1,0 +1,17 @@
+{
+  "name": "reio",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "samples": "node scripts/make-samples.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  }
+}

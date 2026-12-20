@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import Gallery from "../components/Gallery.astro";
+import { getCollection } from "astro:content";
+import { toPicture } from "../lib/pictures";
+const entries = (await getCollection("photos")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date);
+const pictures = (await Promise.all(entries.map(toPicture))).filter((p): p is NonNullable<typeof p> => !!p);
+---
+<Base title="photos" description="Moments I caught. Spin the wheel to find a colour." wide>
+  <h1 class="page-title">photos</h1>
+  <p class="page-sub">Moments I caught. Spin the wheel to find a colour.</p>
+  <Gallery pictures={pictures} wheel={true} emptyText="No photos yet." />
+</Base>

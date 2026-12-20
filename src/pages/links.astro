@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import site from "../data/site.json";
+---
+<Base title="links" description="Where to find me.">
+  <h1 class="page-title">links</h1>
+  <p class="page-sub">Places I exist online.</p>
+  <ul class="linklist">
+    {site.links.filter((l) => l.url).map((l) => <li><a href={l.url} rel="me noopener" target="_blank">{l.label}<span>↗</span></a></li>)}
+  </ul>
+</Base>
