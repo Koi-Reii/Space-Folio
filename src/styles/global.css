@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #0a0c0f;
   --bg-2: #101318;
   --ink: #e6e4df;
@@ -57,7 +57,7 @@ main.wide { max-width: var(--wide); }
 .bio { font: 400 1.25rem/1.6 var(--serif); color: #cfcdc8; max-width: 32rem; }
 .social { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: 1.8rem; font: 500 0.82rem/1 var(--mono); }
 .social a { text-decoration: none; color: var(--muted); }
-.social a::after { content: " â†—"; color: var(--faint); }
+.social a::after { content: " \2197"; color: var(--faint); }
 .social a:hover { color: var(--ink); }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin: 4.5rem 0 1.2rem; }
 .section-head a { font: 500 0.78rem/1 var(--mono); color: var(--muted); text-decoration: none; }
