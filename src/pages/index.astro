@@ -3,38 +3,98 @@ import Base from "../layouts/Base.astro";
 import site from "../data/site.json";
 import { getCollection } from "astro:content";
 import { toPicture } from "../lib/pictures";
+import { squareImage } from "../lib/uploads";
+import { pixelSvg, iconFor, SPRITE } from "../lib/pixel";
 import { u, fmtDate } from "../lib/url";
 
 const posts = (await getCollection("posts")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const photoEntries = (await getCollection("photos")).filter((p) => !p.data.draft).sort((a, b) => +b.data.date - +a.data.date).slice(0, 4);
 const photos = (await Promise.all(photoEntries.map(toPicture))).filter(Boolean);
+const avatar = await squareImage((site as any).avatar, 320);
+const links = site.links.filter((l) => l.url).map((l) => {
+  const i = iconFor(l.label);
+  return { ...l, svg: pixelSvg(i.rows, i.palette, 3, "pix") };
+});
+const sprite = pixelSvg(SPRITE.rows, SPRITE.palette, 2, "sprite-img");
+const tagline = (site as any).tagline as string | undefined;
 ---
-<Base>
-  {site.status && <p class="status"><i></i><span><b>{site.status}</b></span></p>}
-  <h1 class="hero-name">{site.handle}</h1>
-  <p class="bio">{site.bio}</p>
-  <div class="social">
-    {site.links.filter((l) => l.url).map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label.toLowerCase()}</a>)}
+<Base hero>
+  <section class="profile">
+    {avatar && <img class="avatar" src={avatar} alt={`${site.handle}'s profile picture`} width="160" height="160" />}
+    <div class="who">
+      <h1 class="handle">@{site.handle}</h1>
+      {tagline && <p class="tagline"><span id="tag" data-text={tagline}>{tagline}</span><span class="caret" aria-hidden="true"></span></p>}
+      {site.status && <p class="status"><i></i><span>{site.status}</span></p>}
+    </div>
+  </section>
+
+  <div class="bio-wrap" id="bioWrap">
+    <p class="bio">{site.bio}</p>
+    <span class="sprite" id="sprite" aria-hidden="true" set:html={sprite}></span>
   </div>
 
-  <div class="section-head"><span class="label">writing</span><a href={u("/blog")}>all posts →</a></div>
-  {posts.length ? (
-    <ul class="entries">
-      {posts.map((p) => (
-        <li><a href={u(`/blog/${p.id}`)}>
-          <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
-          <span><span class="t">{p.data.title}</span>{p.data.description && <span class="d">{p.data.description}</span>}</span>
-        </a></li>
-      ))}
-    </ul>
-  ) : <p class="empty">Nothing written yet.</p>}
-
-  {photos.length > 0 && (
-    <>
-      <div class="section-head"><span class="label">photos</span><a href={u("/photos")}>all photos →</a></div>
-      <div class="strip">
-        {photos.map((p) => <a href={u("/photos")} aria-label={p!.title}><img src={p!.src} alt={p!.alt} width="320" height="400" loading="lazy" /></a>)}
-      </div>
-    </>
+  {links.length > 0 && (
+    <nav class="links" aria-label="Social links">
+      {links.map((l) => <a href={l.url} rel="me noopener" target="_blank"><span set:html={l.svg}></span>{l.label.toLowerCase()}</a>)}
+    </nav>
   )}
+
+  <div class="home-sections">
+    <div class="section-head"><span class="label">writing</span><a href={u("/blog")}>all posts →</a></div>
+    {posts.length ? (
+      <ul class="entries">
+        {posts.map((p) => (
+          <li><a href={u(`/blog/${p.id}`)}>
+            <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date)}</time>
+            <span><span class="t">{p.data.title}</span>{p.data.description && <span class="d">{p.data.description}</span>}</span>
+          </a></li>
+        ))}
+      </ul>
+    ) : <p class="empty">nothing written yet.</p>}
+
+    {photos.length > 0 && (
+      <>
+        <div class="section-head"><span class="label">photos</span><a href={u("/photos")}>all photos →</a></div>
+        <div class="strip">
+          {photos.map((p) => <a href={u("/photos")} aria-label={p!.title}><img src={p!.src} alt={p!.alt} width="320" height="400" loading="lazy" /></a>)}
+        </div>
+      </>
+    )}
+  </div>
 </Base>
+
+<script>
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // tagline types itself out
+  const tag = document.getElementById("tag");
+  if (tag && !reduce) {
+    const text = tag.dataset.text || "";
+    tag.textContent = "";
+    let i = 0;
+    const type = () => { tag.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(type, 38 + Math.random() * 40); };
+    setTimeout(type, 700);
+  }
+
+  // a little wanderer that walks back and forth over the bio
+  const wrap = document.getElementById("bioWrap");
+  const sprite = document.getElementById("sprite");
+  if (wrap && sprite && !reduce) {
+    let x = 20, dir = 1, pause = 0, speed = 28, last = performance.now();
+    const step = (t: number) => {
+      const dt = Math.min(t - last, 60) / 1000; last = t;
+      const max = wrap.clientWidth - 26;
+      if (pause > 0) { pause -= dt; sprite.classList.remove("walking"); }
+      else {
+        sprite.classList.add("walking");
+        x += dir * speed * dt;
+        if (x > max) { x = max; dir = -1; }
+        if (x < 0) { x = 0; dir = 1; }
+        if (Math.random() < 0.004) { pause = 0.8 + Math.random() * 2.2; if (Math.random() < 0.4) dir *= -1; }
+      }
+      sprite.style.transform = `translateX(${x.toFixed(1)}px) scaleX(${dir})`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  } else if (sprite) sprite.style.display = "none";
+</script>

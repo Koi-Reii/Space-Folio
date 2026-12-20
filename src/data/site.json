@@ -1,7 +1,11 @@
 {
   "handle": "reii",
+  "tagline": "photos + art + whatever i'm into",
   "status": "out for a drink",
-  "bio": "hello. this is my little corner of the internet. i'll fill this in properly later.",
+  "bio": "hi, i'm reii! welcome to my little corner of the internet where i put my photos, my art, and what i've been up to lately.",
+  "avatar": "/src/uploads/avatar-placeholder.png",
+  "banner": "/src/uploads/banner-placeholder.png",
+  "ditherBanner": true,
   "now": [
     { "label": "playing", "value": "Hollow Knight" },
     { "label": "watching", "value": "" },
