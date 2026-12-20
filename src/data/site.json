@@ -1,18 +1,33 @@
 {
   "handle": "reii",
   "tagline": "photos + art + whatever i'm into",
-  "status": "out for a drink",
-  "bio": "hi, i'm reii! welcome to my little corner of the internet where i put my photos, my art, and what i've been up to lately.",
   "avatar": "/src/uploads/avatar-placeholder.png",
   "banner": "/src/uploads/banner-placeholder.png",
-  "ditherBanner": true,
+  "ditherBanner": false,
+  "status": "out for a drink",
+  "bio": "hi, i'm reii! welcome to my little corner of the internet where i put my photos, my art, and what i've been up to lately.",
   "now": [
-    { "label": "playing", "value": "Hollow Knight" },
-    { "label": "watching", "value": "" },
-    { "label": "listening", "value": "" }
+    {
+      "label": "playing",
+      "value": "Hollow Knight"
+    },
+    {
+      "label": "watching",
+      "value": ""
+    },
+    {
+      "label": "listening",
+      "value": ""
+    }
   ],
   "links": [
-    { "label": "Discord", "url": "https://discord.com/users/YOUR_ID" },
-    { "label": "YouTube", "url": "https://youtube.com/@YOUR_CHANNEL" }
+    {
+      "label": "Discord",
+      "url": "https://discord.com/users/YOUR_ID"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://youtube.com/@YOUR_CHANNEL"
+    }
   ]
 }
