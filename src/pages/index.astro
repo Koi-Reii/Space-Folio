@@ -27,7 +27,7 @@ const tagline = (site as any).tagline as string | undefined;
 
   <p class="bio">{site.bio}</p>
   <div class="social">
-    {site.links.filter((l) => l.url).map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label.toLowerCase()}</a>)}
+    {site.links.filter((l) => l.url).map((l) => <a href={l.url} rel="me noopener" target={l.url.startsWith("mailto:") ? undefined : "_blank"}>{l.label.toLowerCase()}</a>)}
   </div>
 
   <div class="section-head"><span class="label">writing</span><a href={u("/blog")}>all posts →</a></div>

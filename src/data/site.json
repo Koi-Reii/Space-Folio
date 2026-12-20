@@ -27,6 +27,18 @@
     {
       "label": "YouTube",
       "url": "https://youtube.com/@YOUR_CHANNEL"
+    },
+    {
+      "label": "Email",
+      "url": ""
+    },
+    {
+      "label": "LINE",
+      "url": ""
+    },
+    {
+      "label": "MAL",
+      "url": ""
     }
   ]
 }
