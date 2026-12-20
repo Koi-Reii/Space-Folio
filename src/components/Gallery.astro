@@ -34,6 +34,7 @@ const { pictures, wheel = false, emptyText = "Nothing hung up yet." } = Astro.pr
     ))}
   </div>
 )}
+{wheel && pictures.length > 0 && <p class="empty" id="nomatch" hidden>nothing in this colour yet.</p>}
 
 <dialog id="lightbox" aria-label="Image viewer">
   <form method="dialog"><button class="x" aria-label="Close">close</button></form>
@@ -66,12 +67,13 @@ const { pictures, wheel = false, emptyText = "Nothing hung up yet." } = Astro.pr
   .wheel-actions button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent-dim); }
 
   .tiles { columns: 3 16rem; column-gap: 1rem; }
-  .tile { display: block; width: 100%; margin: 0 0 1rem; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; position: relative; break-inside: avoid; color: inherit; font: inherit; text-align: left; overflow: hidden; transition: filter .6s ease, opacity .6s ease; }
+  .tile { display: block; width: 100%; margin: 0 0 1rem; padding: 0; border: 0; background: var(--bg-2); cursor: zoom-in; position: relative; break-inside: avoid; color: inherit; font: inherit; text-align: left; overflow: hidden;  }
   .tile img { width: 100%; height: auto; transition: transform .7s ease; }
   .tile:hover img { transform: scale(1.02); }
   .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.8rem .9rem .7rem; font: 400 .75rem/1.2 var(--mono); color: #ddd; background: linear-gradient(transparent, rgba(0,0,0,.65)); opacity: 0; transition: opacity .3s; }
   .tile:hover .cap, .tile:focus-visible .cap { opacity: 1; }
-  .tile.dim { filter: grayscale(1) brightness(.4); opacity: .55; }
+  .tile[data-gone] { display: none; }
+  #nomatch { padding: 1rem 0 2rem; }
 
   #lightbox { border: 0; padding: 0; background: var(--bg); color: var(--ink); max-width: min(92vw, 1100px); max-height: 94vh; width: 100%; }
   #lightbox::backdrop { background: rgba(5, 7, 9, .92); }
@@ -103,18 +105,52 @@ const { pictures, wheel = false, emptyText = "Nothing hung up yet." } = Astro.pr
     const buttons = [...document.querySelectorAll<HTMLButtonElement>(".wheel-actions button")];
     let hue = 215;
 
+    const grid = document.getElementById("tiles");
+    const nomatch = document.getElementById("nomatch");
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer: number | undefined;
+    const OUT = 260, MOVE = 620;
+    const layout = (want: boolean[]) => {
+      clearTimeout(timer);
+      tiles.forEach((t) => t.getAnimations().forEach((a) => a.cancel()));
+      const isGone = (t: HTMLElement) => t.hasAttribute("data-gone");
+      const leaving = tiles.filter((t, i) => !want[i] && !isGone(t));
+      const entering = tiles.filter((t, i) => want[i] && isGone(t));
+      if (!leaving.length && !entering.length) return;
+      if (calm || !grid) { tiles.forEach((t, i) => t.toggleAttribute("data-gone", !want[i])); return; }
+
+      const settle = () => {
+        const stay = tiles.filter((t, i) => want[i] && !isGone(t));
+        const first = new Map(stay.map((t) => [t, t.getBoundingClientRect()]));
+        const h0 = grid.offsetHeight;
+        grid.style.minHeight = h0 + "px";
+        tiles.forEach((t, i) => t.toggleAttribute("data-gone", !want[i]));
+        stay.forEach((t) => {
+          const a = first.get(t)!, b = t.getBoundingClientRect();
+          const dx = a.left - b.left, dy = a.top - b.top;
+          if (dx || dy) t.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: MOVE, easing: "cubic-bezier(.2,.75,.2,1)" });
+        });
+        entering.forEach((t) => t.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: MOVE, delay: 140, easing: "cubic-bezier(.2,.75,.2,1)", fill: "backwards" }));
+        timer = window.setTimeout(() => { grid.style.minHeight = ""; }, MOVE + 200);
+      };
+
+      if (!leaving.length) return settle();
+      leaving.forEach((t) => t.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.94)" }], { duration: OUT, easing: "ease", fill: "forwards" }));
+      timer = window.setTimeout(settle, OUT);
+    };
+
     const apply = (mode: "all" | "mono" | "hue") => {
       wheel.dataset.mode = mode;
       buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
       knob.style.transform = `rotate(${hue}deg) translateY(-77px)`;
-      let hits = 0;
-      for (const t of tiles) {
+      const want = tiles.map((t) => {
         const hues = (t.dataset.hues || "").split(",").filter(Boolean).map(Number);
         const mono = t.dataset.mono === "1";
-        const match = mode === "all" || (mode === "mono" ? mono : !mono && hues.some((h) => diff(h, hue) <= TOL));
-        t.classList.toggle("dim", !match);
-        if (match) hits++;
-      }
+        return mode === "all" || (mode === "mono" ? mono : !mono && hues.some((h) => diff(h, hue) <= TOL));
+      });
+      const hits = want.filter(Boolean).length;
+      layout(want);
+      if (nomatch) nomatch.hidden = hits > 0;
       const noun = hits === 1 ? "photo" : "photos";
       if (mode === "all") {
         swatch.style.background = ""; readout.textContent = "all colours";
