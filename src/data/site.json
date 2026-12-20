@@ -1,14 +1,14 @@
 {
-  "handle": "reii",
+  "handle": "@reii",
   "tagline": "photos + art + whatever i'm into",
   "avatar": "/src/uploads/P1020689.JPG",
   "banner": "/src/uploads/Persona 5 Royal.jpg",
   "status": "out for a drink",
-  "bio": "hi, i'm reii! welcome to my little corner of the internet where i put my photos, my art, and what i've been up to lately.",
+  "bio": "hello. you come here often?",
   "now": [
     {
-      "label": "playing",
-      "value": "Hollow Knight"
+      "label": "im tired",
+      "value": ""
     },
     {
       "label": "watching",
@@ -21,16 +21,12 @@
   ],
   "links": [
     {
-      "label": "Discord",
-      "url": "https://discord.com/users/YOUR_ID"
+      "label": "discord",
+      "url": "https://discord.com/users/826093947209383996"
     },
     {
-      "label": "YouTube",
-      "url": "https://youtube.com/@YOUR_CHANNEL"
-    },
-    {
-      "label": "Email",
-      "url": "guyioyip"
+      "label": "youtube",
+      "url": "https://www.youtube.com/@reiiatw"
     },
     {
       "label": "LINE",
@@ -38,11 +34,11 @@
     },
     {
       "label": "MAL",
-      "url": "kghij"
+      "url": "https://myanimelist.net/profile/Orey_X"
     },
     {
       "label": "Steam",
-      "url": ""
+      "url": "https://steamcommunity.com/profiles/76561199801709237/"
     }
   ]
 }
